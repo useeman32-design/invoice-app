@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INGB Nigeria LTD | Invoice Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS Variables for Theme Switching */
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --text-light: #666666;
+            --border-color: #e0e0e0;
+            --success-color: #2ecc71;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --primary-color: #5a7dff;
+            --secondary-color: #714dff;
+            --accent-color: #6ee7ff;
+            --bg-color: #121826;
+            --card-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --text-light: #cbd5e1;
+            --border-color: #334155;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Loader Styles */
+        .loader-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .loader-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 2s infinite;
+            box-shadow: var(--shadow);
+        }
+
+        .loader-logo i {
+            font-size: 36px;
+            color: white;
+        }
+
+        .loader-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .loader.hidden {
+            display: none;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+
+        .logo i {
+            font-size: 28px;
+            color: white;
+        }
+
+        .brand-info h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .brand-info p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .brand-info .contact {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            color: var(--accent-color);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .theme-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Invoice Card */
+        .invoice-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .invoice-title h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .invoice-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            color: var(--text-light);
+        }
+
+        /* Add Client Button */
+        .add-client-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .add-client-btn:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(76, 201, 240, 0.3);
+        }
+
+        /* Client Info Display */
+        .client-info-display {
+            background: rgba(67, 97, 238, 0.05);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary-color);
+            display: none;
+        }
+
+        .client-info-display h3 {
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .client-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .client-detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .client-detail-item label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        .client-detail-item span {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+            transform: translateY(-20px);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--primary-color);
+        }
+
+        .modal-body {
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-group label span {
+            color: #ff4757;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--border-color);
+            transform: translateY(-2px);
+        }
+
+        /* Invoice Table */
+        .invoice-table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        .invoice-table thead {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .invoice-table th {
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .invoice-table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .invoice-table tbody tr:hover {
+            background-color: rgba(67, 97, 238, 0.05);
+        }
+
+        .invoice-table td {
+            padding: 16px 12px;
+        }
+
+        .invoice-table input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            transition: var(--transition);
+        }
+
+        .invoice-table input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+
+        .delete-row {
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .delete-row:hover {
+            background-color: #ff3742;
+            transform: scale(1.05);
+        }
+
+        /* Total Row */
+        .total-row {
+            background-color: rgba(67, 97, 238, 0.1);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .total-row td {
+            padding: 18px 12px;
+        }
+
+        /* Currency Symbol */
+        .currency {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(46, 204, 113, 0.3);
+        }
+
+        /* Share Options Dropdown */
+        .share-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .share-options {
+            display: none;
+            position: absolute;
+            background-color: var(--card-bg);
+            min-width: 180px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            z-index: 1;
+            top: 100%;
+            left: 0;
+            margin-top: 10px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .share-options a {
+            color: var(--text-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .share-options a:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .share-dropdown:hover .share-options {
+            display: block;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 30px;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .new-row {
+            animation: slideIn 0.3s ease;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .brand {
+                width: 100%;
+                justify-content: center;
+                text-align: center;
+                flex-direction: column;
+            }
+            
+            .invoice-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                justify-content: center;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .share-dropdown {
+                width: 100%;
+            }
+            
+            .share-options {
+                width: 100%;
+                left: 0;
+                right: 0;
+            }
+            
+            .client-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .invoice-card {
+                padding: 20px;
+            }
+            
+            .invoice-table th, 
+            .invoice-table td {
+                padding: 12px 8px;
+            }
+            
+            .logo {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .logo i {
+                font-size: 22px;
+            }
+            
+            .brand-info h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            #invoice-print-area, #invoice-print-area * {
+                visibility: visible;
+            }
+            
+            #invoice-print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 20px;
+                background-color: white;
+                color: black;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+            
+            .invoice-table input {
+                border: none;
+                background: transparent;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loader Screen -->
+    <div class="loader-container" id="loader">
+        <div class="loader">
+            <div class="loader-logo">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="loader-text">InvoicePro</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container" id="main-content">
+        <!-- Header with Business Info -->
+        <header>
+            <div class="brand">
+                <div class="logo">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                </div>
+                <div class="brand-info">
+                    <h1>INGB NIGERIA LTD</h1>
+                    <p>Supplies in all type of solar panels, battery, solar installation and contractor.</p>
+                    <p>Street 04 Sabon Gari Danba Gusau</p>
+                    <p class="contact">08068314092 | 09037496858 | 07010474670</p>
+                </div>
+            </div>
+            
+            <div class="theme-toggle no-print">
+                <i class="fas fa-sun theme-icon"></i>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="theme-toggle">
+                    <span class="slider"></span>
+                </label>
+                <i class="fas fa-moon theme-icon"></i>
+            </div>
+        </header>
+
+        <!-- Invoice Card -->
+        <div class="invoice-card">
+            <div class="invoice-header">
+                <div class="invoice-title">
+                    <h2>INVOICE</h2>
+                    <div class="invoice-details">
+                        <div>Invoice #: <strong id="invoice-number">INV-2023-001</strong></div>
+                        <div>Date: <span id="current-date"></span></div>
+                    </div>
+                </div>
+                
+                <div class="client-info">
+                    <h3>Bill To:</h3>
+                    <div class="invoice-details" id="bill-to-display">
+                        <div><strong id="client-name-display">[Client Name]</strong></div>
+                        <div id="client-address-display">[Address]</div>
+                        <div id="client-phone-display">[Phone]</div>
+                        <div id="client-email-display">[Email]</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Client Button -->
+            <button class="add-client-btn no-print" id="add-client-btn">
+                <i class="fas fa-user-plus"></i> Add Client Information
+            </button>
+
+            <!-- Client Info Display -->
+            <div class="client-info-display" id="client-info-display">
+                <h3><i class="fas fa-user-circle"></i> Client Information</h3>
+                <div class="client-details">
+                    <div class="client-detail-item">
+                        <label>Full Name:</label>
+                        <span id="display-client-name">Not provided</span>
+                    </div>
+                    <div class="client-detail-item">
+                        <label>Address:</label>
+                        <span id="display-client-address">Not provided</span>
+                    </div>
+                    <div class="client-detail-item">
+                        <label>Phone Number:</label>
+                        <span id="display-client-phone">Not provided</span>
+                    </div>
+                    <div class="client-detail-item">
+                        <label>Email Address:</label>
+                        <span id="display-client-email">Not provided</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice Table -->
+            <div class="invoice-table-container">
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>S/N</th>
+                            <th>Description</th>
+                            <th>Quantity</th>
+                            <th>Unit Price (₦)</th>
+                            <th>Total Amount (₦)</th>
+                            <th class="no-print">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="invoice-table-body">
+                        <!-- Empty rows will be added dynamically -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="4" style="text-align: right; font-size: 1.1rem;">Total Amount:</td>
+                            <td id="total-amount" style="font-size: 1.2rem;">₦0.00</td>
+                            <td class="no-print"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons no-print">
+                <button class="btn btn-primary" id="add-row-btn">
+                    <i class="fas fa-plus-circle"></i> Add Item
+                </button>
+                
+                <div class="share-dropdown">
+                    <button class="btn btn-secondary" id="share-invoice-btn">
+                        <i class="fas fa-share-alt"></i> Share Invoice
+                    </button>
+                    <div class="share-options">
+                        <a href="#" id="export-pdf">
+                            <i class="fas fa-file-pdf"></i> Export as PDF
+                        </a>
+                        <a href="#" id="export-jpg">
+                            <i class="fas fa-file-image"></i> Export as JPG
+                        </a>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" id="print-btn">
+                    <i class="fas fa-print"></i> Print Invoice
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="no-print">
+            <p>© 2023 INGB NIGERIA LTD. All rights reserved.</p>
+            <p>Solar Solutions Provider - Panels, Batteries, Installation & Contracting</p>
+        </footer>
+    </div>
+
+    <!-- Client Information Modal -->
+    <div class="modal-overlay" id="client-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-edit"></i> Client Information</h3>
+                <button class="close-modal" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="client-name">Full Name <span>*</span></label>
+                    <input type="text" id="client-name" placeholder="Enter client's full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="client-address">Address</label>
+                    <input type="text" id="client-address" placeholder="Enter client's address">
+                </div>
+                <div class="form-group">
+                    <label for="client-phone">Phone Number</label>
+                    <input type="tel" id="client-phone" placeholder="Enter client's phone number">
+                </div>
+                <div class="form-group">
+                    <label for="client-email">Email Address</label>
+                    <input type="email" id="client-email" placeholder="Enter client's email address">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-modal">Cancel</button>
+                <button class="btn btn-primary" id="save-client">Save Client</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Print Area (Hidden) -->
+    <div id="invoice-print-area" style="display: none;"></div>
+
+    <script>
+        // Wait for DOM to load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show loader for 3 seconds
+            const loader = document.getElementById('loader');
+            const mainContent = document.getElementById('main-content');
+            
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+                
+                // Initialize the app
+                initApp();
+            }, 3000);
+            
+            // Set current date and generate invoice number
+            const currentDate = new Date();
+            const formattedDate = formatDate(currentDate);
+            const invoiceNumber = generateInvoiceNumber(currentDate);
+            
+            document.getElementById('current-date').textContent = formattedDate;
+            document.getElementById('invoice-number').textContent = invoiceNumber;
+            
+            // Initialize the invoice table with 4 empty rows
+            initializeInvoiceTable();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Update total amount initially
+            updateTotalAmount();
+        });
+        
+        function formatDate(date) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        function generateInvoiceNumber(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `INV-${year}${month}${day}-001`;
+        }
+        
+        function initApp() {
+            // Set up theme toggle
+            const themeToggle = document.getElementById('theme-toggle');
+            const savedTheme = localStorage.getItem('invoice-theme');
+            
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggle.checked = true;
+            }
+            
+            themeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('invoice-theme', 'dark');
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('invoice-theme', 'light');
+                }
+            });
+            
+            // Modal functionality
+            const addClientBtn = document.getElementById('add-client-btn');
+            const clientModal = document.getElementById('client-modal');
+            const closeModal = document.getElementById('close-modal');
+            const cancelModal = document.getElementById('cancel-modal');
+            const saveClientBtn = document.getElementById('save-client');
+            
+            addClientBtn.addEventListener('click', () => {
+                clientModal.classList.add('active');
+            });
+            
+            closeModal.addEventListener('click', () => {
+                clientModal.classList.remove('active');
+            });
+            
+            cancelModal.addEventListener('click', () => {
+                clientModal.classList.remove('active');
+            });
+            
+            saveClientBtn.addEventListener('click', saveClientInfo);
+            
+            // Close modal when clicking outside
+            clientModal.addEventListener('click', (e) => {
+                if (e.target === clientModal) {
+                    clientModal.classList.remove('active');
+                }
+            });
+        }
+        
+        function saveClientInfo() {
+            const clientName = document.getElementById('client-name').value.trim();
+            const clientAddress = document.getElementById('client-address').value.trim();
+            const clientPhone = document.getElementById('client-phone').value.trim();
+            const clientEmail = document.getElementById('client-email').value.trim();
+            
+            // Validate required field
+            if (!clientName) {
+                showNotification("Client name is required", "error");
+                document.getElementById('client-name').focus();
+                return;
+            }
+            
+            // Update display
+            document.getElementById('display-client-name').textContent = clientName || "Not provided";
+            document.getElementById('display-client-address').textContent = clientAddress || "Not provided";
+            document.getElementById('display-client-phone').textContent = clientPhone || "Not provided";
+            document.getElementById('display-client-email').textContent = clientEmail || "Not provided";
+            
+            // Update bill to section
+            document.getElementById('client-name-display').textContent = clientName;
+            document.getElementById('client-address-display').textContent = clientAddress || "—";
+            document.getElementById('client-phone-display').textContent = clientPhone || "—";
+            document.getElementById('client-email-display').textContent = clientEmail || "—";
+            
+            // Show client info display
+            document.getElementById('client-info-display').style.display = 'block';
+            
+            // Close modal
+            document.getElementById('client-modal').classList.remove('active');
+            
+            // Clear form
+            document.getElementById('client-name').value = '';
+            document.getElementById('client-address').value = '';
+            document.getElementById('client-phone').value = '';
+            document.getElementById('client-email').value = '';
+            
+            showNotification("Client information saved successfully");
+        }
+        
+        function initializeInvoiceTable() {
+            const tableBody = document.getElementById('invoice-table-body');
+            
+            // Add 4 empty rows
+            for (let i = 1; i <= 4; i++) {
+                addTableRow(i, "", 1, 0.00);
+            }
+        }
+        
+        function addTableRow(sn, description = "", quantity = 1, price = 0.00) {
+            const tableBody = document.getElementById('invoice-table-body');
+            const row = document.createElement('tr');
+            row.classList.add('new-row');
+            
+            // Calculate total for this row
+            const total = quantity * price;
+            
+            row.innerHTML = `
+                <td>${sn}</td>
+                <td><input type="text" class="item-description" value="${description}" placeholder="Enter item description"></td>
+                <td><input type="number" class="item-quantity" min="1" value="${quantity}" placeholder="Qty"></td>
+                <td><input type="number" class="item-price" min="0" step="0.01" value="${price.toFixed(2)}" placeholder="₦0.00"></td>
+                <td class="item-total">₦${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                <td class="no-print"><button class="delete-row"><i class="fas fa-trash"></i></button></td>
+            `;
+            
+            tableBody.appendChild(row);
+            
+            // Add event listeners to the new row
+            const quantityInput = row.querySelector('.item-quantity');
+            const priceInput = row.querySelector('.item-price');
+            const deleteBtn = row.querySelector('.delete-row');
+            
+            quantityInput.addEventListener('input', updateRowTotal);
+            priceInput.addEventListener('input', updateRowTotal);
+            deleteBtn.addEventListener('click', deleteRow);
+            
+            // Update the serial numbers
+            updateSerialNumbers();
+            
+            // Update the total amount
+            updateTotalAmount();
+            
+            return row;
+        }
+        
+        function updateRowTotal(event) {
+            const row = event.target.closest('tr');
+            const quantity = parseFloat(row.querySelector('.item-quantity').value) || 0;
+            const price = parseFloat(row.querySelector('.item-price').value) || 0;
+            const totalCell = row.querySelector('.item-total');
+            
+            const total = quantity * price;
+            totalCell.textContent = `₦${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            updateTotalAmount();
+        }
+        
+        function deleteRow(event) {
+            const row = event.target.closest('tr');
+            row.classList.add('new-row');
+            
+            // Add fade out animation before removing
+            setTimeout(() => {
+                row.remove();
+                updateSerialNumbers();
+                updateTotalAmount();
+            }, 300);
+            
+            // Add a subtle animation to the delete button
+            event.target.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                event.target.style.transform = 'scale(1)';
+            }, 200);
+        }
+        
+        function updateSerialNumbers() {
+            const rows = document.querySelectorAll('#invoice-table-body tr');
+            rows.forEach((row, index) => {
+                row.querySelector('td:first-child').textContent = index + 1;
+            });
+        }
+        
+        function updateTotalAmount() {
+            const totalCells = document.querySelectorAll('.item-total');
+            let total = 0;
+            
+            totalCells.forEach(cell => {
+                const cellValue = parseFloat(cell.textContent.replace('₦', '').replace(/,/g, '')) || 0;
+                total += cellValue;
+            });
+            
+            document.getElementById('total-amount').textContent = `₦${total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+        
+        function setupEventListeners() {
+            // Add row button
+            document.getElementById('add-row-btn').addEventListener('click', function() {
+                const tableBody = document.getElementById('invoice-table-body');
+                const rowCount = tableBody.querySelectorAll('tr').length;
+                addTableRow(rowCount + 1);
+                
+                // Add animation to the button
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 200);
+            });
+            
+            // Print button
+            document.getElementById('print-btn').addEventListener('click', function() {
+                // Add print animation
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                    printInvoice();
+                }, 200);
+            });
+            
+            // Export PDF button
+            document.getElementById('export-pdf').addEventListener('click', function(e) {
+                e.preventDefault();
+                exportToPDF();
+            });
+            
+            // Export JPG button
+            document.getElementById('export-jpg').addEventListener('click', function(e) {
+                e.preventDefault();
+                exportToJPG();
+            });
+            
+            // Share invoice using Web Share API
+            document.getElementById('share-invoice-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                shareInvoice();
+            });
+        }
+        
+        function printInvoice() {
+            const invoicePrintArea = document.getElementById('invoice-print-area');
+            
+            // Get all invoice data
+            const companyName = "INGB NIGERIA LTD";
+            const companyDescription = "Supplies in all type of solar panels, battery, solar installation and contractor";
+            const companyAddress = "Street 04 Sabon Gari Danba Gusau";
+            const companyPhone = "08068314092 | 09037496858 | 07010474670";
+            const invoiceNumber = document.getElementById('invoice-number').textContent;
+            const invoiceDate = document.getElementById('current-date').textContent;
+            const clientName = document.getElementById('client-name-display').textContent;
+            const clientAddress = document.getElementById('client-address-display').textContent;
+            const clientPhone = document.getElementById('client-phone-display').textContent;
+            const clientEmail = document.getElementById('client-email-display').textContent;
+            const totalAmount = document.getElementById('total-amount').textContent;
+            
+            // Build table rows from actual data
+            let tableRows = '';
+            const rows = document.querySelectorAll('#invoice-table-body tr');
+            
+            rows.forEach((row, index) => {
+                const description = row.querySelector('.item-description').value || "";
+                const quantity = row.querySelector('.item-quantity').value || "1";
+                const price = row.querySelector('.item-price').value || "0.00";
+                const total = row.querySelector('.item-total').textContent || "₦0.00";
+                
+                tableRows += `
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #ddd;">${index + 1}</td>
+                        <td style="padding: 10px; border: 1px solid #ddd;">${description}</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${quantity}</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">₦${parseFloat(price || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td style="padding: 10px; border: 1px solid #ddd; text-align: right;">${total}</td>
+                    </tr>
+                `;
+            });
+            
+            // Create print HTML with actual data
+            invoicePrintArea.innerHTML = `
+                <div style="font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; border-bottom: 2px solid #4361ee; padding-bottom: 20px;">
+                        <div>
+                            <h1 style="color: #4361ee; margin: 0 0 5px 0; font-size: 28px;">${companyName}</h1>
+                            <p style="margin: 5px 0; color: #666; font-size: 14px;">${companyDescription}</p>
+                            <p style="margin: 5px 0; color: #666; font-size: 14px;">${companyAddress}</p>
+                            <p style="margin: 5px 0; color: #666; font-size: 14px;">${companyPhone}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <h2 style="color: #333; margin: 0 0 10px 0; font-size: 24px;">INVOICE</h2>
+                            <p style="margin: 5px 0; color: #666;"><strong>Invoice #:</strong> ${invoiceNumber}</p>
+                            <p style="margin: 5px 0; color: #666;"><strong>Date:</strong> ${invoiceDate}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+                        <div style="flex: 1;">
+                            <h3 style="color: #4361ee; margin-bottom: 10px; font-size: 18px;">Bill To:</h3>
+                            <p style="margin: 5px 0; font-weight: bold;">${clientName}</p>
+                            <p style="margin: 5px 0;">${clientAddress}</p>
+                            <p style="margin: 5px 0;">${clientPhone}</p>
+                            <p style="margin: 5px 0;">${clientEmail}</p>
+                        </div>
+                    </div>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+                        <thead>
+                            <tr style="background-color: #4361ee; color: white;">
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">S/N</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Description</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Quantity</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Unit Price (₦)</th>
+                                <th style="padding: 12px; text-align: left; border: 1px solid #ddd;">Total Amount (₦)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                            <tr style="background-color: #f0f4ff; font-weight: bold;">
+                                <td colspan="4" style="padding: 15px; text-align: right; border: 1px solid #ddd; font-size: 16px;">Total Amount:</td>
+                                <td style="padding: 15px; border: 1px solid #ddd; font-size: 18px; color: #4361ee;">${totalAmount}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div style="margin-top: 40px; text-align: center; color: #666; font-size: 14px; padding-top: 20px; border-top: 1px solid #ddd;">
+                        <p>Thank you for your business!</p>
+                        <p>${companyName} - ${companyDescription}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Trigger print
+            window.print();
+        }
+        
+        function exportToPDF() {
+            showNotification("Generating PDF... Please wait");
+            
+            // For a real implementation, you would use a PDF library like jsPDF
+            // This is a simulation of the process
+            setTimeout(() => {
+                // Create a printable version
+                printInvoice();
+                
+                // Show success message
+                setTimeout(() => {
+                    showNotification("PDF ready! Use the browser's 'Save as PDF' option when printing.");
+                }, 500);
+            }, 1000);
+        }
+        
+        function exportToJPG() {
+            showNotification("Generating JPG image... Please wait");
+            
+            // For a real implementation, you would use html2canvas
+            // This is a simulation of the process
+            setTimeout(() => {
+                // Create a printable version first
+                printInvoice();
+                
+                // Show instructions
+                showNotification("For JPG export, take a screenshot of the print preview or use browser extensions.");
+            }, 1000);
+        }
+        
+        function shareInvoice() {
+            // Check if Web Share API is supported
+            if (navigator.share) {
+                // Get invoice data for sharing
+                const invoiceNumber = document.getElementById('invoice-number').textContent;
+                const totalAmount = document.getElementById('total-amount').textContent;
+                const clientName = document.getElementById('client-name-display').textContent;
+                
+                // Prepare share data
+                const shareData = {
+                    title: `Invoice ${invoiceNumber} - INGB Nigeria LTD`,
+                    text: `Invoice ${invoiceNumber} for ${clientName}. Total Amount: ${totalAmount}`,
+                    url: window.location.href
+                };
+                
+                // Use Web Share API
+                navigator.share(shareData)
+                    .then(() => showNotification("Invoice shared successfully"))
+                    .catch((error) => {
+                        if (error.name !== 'AbortError') {
+                            showNotification("Sharing failed. Please try again.", "error");
+                        }
+                    });
+            } else {
+                // Fallback for browsers that don't support Web Share API
+                showNotification("Sharing not supported on this browser. Use Export options instead.");
+            }
+        }
+        
+        function showNotification(message, type = "success") {
+            // Remove existing notification if any
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            
+            // Set icon based on type
+            const icon = type === "error" ? "fas fa-exclamation-circle" : "fas fa-check-circle";
+            notification.innerHTML = `<i class="${icon}"></i> ${message}`;
+            
+            // Set background color based on type
+            if (type === "error") {
+                notification.style.backgroundColor = "#ff4757";
+            }
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
